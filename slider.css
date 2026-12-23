@@ -1,0 +1,35 @@
+[data-slider] { min-width: 0; }
+
+[data-slider] > .track {
+  display: flex;
+  min-width: 0;
+  gap: var(--gutter, 0px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+[data-slider] > .track > * {
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 0 0 calc((100% + var(--gutter, 0px)) / var(--shown, 1) - var(--gutter, 0px));
+  scroll-snap-align: start;
+}
+
+[data-slider]:not([data-movable]) .railNav,
+[data-slider] .railNav [data-auto][hidden] { display: none !important; }
+
+[data-slider][data-movable] > .track {
+  overflow: hidden;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  reading-flow: flex-visual;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+[data-slider][data-movable] > .track:active { cursor: grabbing; }
+[data-slider] > .track:focus-visible,
+[data-slider] > .track :focus-visible { outline-offset: -3px; }

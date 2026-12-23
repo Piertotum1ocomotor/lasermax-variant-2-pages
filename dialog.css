@@ -1,0 +1,224 @@
+html:has(.lm-dialog[open]) {
+  overflow: hidden;
+}
+dialog.lm-dialog {
+  --lm-pad: clamp(16px, 4vw, 32px);
+  --lm-accent: var(--accent, #97642e);
+  box-sizing: border-box;
+  width: min(700px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  background: #fffefb;
+  color: var(--ink, #25211e);
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 16px 80px rgb(20 12 2 / 18%);
+}
+.lm-dialog::backdrop {
+  background: rgb(16 13 12 / 56%);
+}
+.lm-dialog .lm-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
+  max-height: inherit;
+  box-sizing: border-box;
+  padding: var(--lm-pad) var(--lm-pad) 0;
+  gap: 12px;
+}
+.lm-dialog .lm-title {
+  margin: 0;
+  font-size: clamp(23px, 4.5vw, 34px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lm-dialog .lm-content {
+  grid-column: 1 / -1;
+  margin: 0 calc(-1 * var(--lm-pad));
+  padding: 6px var(--lm-pad) var(--lm-pad);
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-self: stretch;
+}
+.lm-dialog .lm-note {
+  margin: 0 0 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lm-dialog .lm-label {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.lm-dialog .lm-content > .lm-note {
+  color: inherit;
+}
+.lm-dialog .lm-options, .lm-dialog .lm-chats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.lm-dialog .lm-chats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lm-dialog :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lm-dialog .lm-close {
+  justify-content: center;
+  border-radius: 50%;
+  background: rgb(36 25 12 / 5%);
+}
+.lm-dialog .lm-option {
+  justify-content: center;
+  padding: 12px 14px;
+  border: 1px solid rgb(36 25 12 / 16%);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.lm-prices {
+  --first-col: clamp(52px, 17vw, 124px);
+  --regular-col: clamp(62px, 20vw, 140px);
+  --contact-col: clamp(52px, 16vw, 90px);
+  margin-right: -6px;
+}
+.lm-price-head, .lm-price-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--contact-col);
+  align-items: center;
+}
+.lm-price-head {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  padding: 8px 0;
+  background: #fffefb;
+  color: var(--muted);
+  font-size: clamp(12px, 3.5vw, 15px);
+}
+.lm-contact, .lm-price-head :last-child {
+  width: 44px;
+  justify-self: end;
+  text-align: center;
+}
+.lm-price-row {
+  border-top: 1px solid var(--line);
+}
+.lm-prices .lm-price-row .lm-option {
+  justify-content: flex-start;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  min-height: clamp(44px, 6vh, 54px);
+  font-size: clamp(14px, 4.2vw, 18px);
+  letter-spacing: -.025em;
+}
+.lm-rates .lm-price-head {
+  grid-template-columns: minmax(0, 1fr) var(--first-col) var(--regular-col) var(--contact-col);
+}
+.lm-rates .lm-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--first-col) var(--regular-col);
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.lm-first, .lm-regular {
+  text-align: right;
+  white-space: nowrap;
+}
+.lm-first {
+  color: var(--lm-accent);
+  font-weight: 650;
+}
+.lm-dialog .lm-contact {
+  color: var(--lm-accent);
+  border-radius: 50%;
+}
+.lm-prices :is(a, button) {
+  scroll-margin-top: 42px;
+}
+
+.lm-dialog .lm-phone {
+  width: fit-content;
+  margin: 0 0 16px;
+  font-size: clamp(22px, 4.5vw, 32px);
+  font-variant-numeric: tabular-nums;
+}
+.lm-dialog .lm-back {
+  margin-top: 12px;
+}
+.lm-dialog :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .lm-dialog :is(.lm-option, .lm-close, .lm-contact):hover {
+    background: rgb(36 25 12 / 5%);
+    border-color: var(--lm-accent);
+  }
+  .lm-dialog :is(.lm-phone, .lm-back):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (max-width: 660px) {
+  .lm-dialog .lm-panel {
+    gap: 6px;
+  }
+  .lm-dialog .lm-note {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .lm-dialog .lm-options {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+  .lm-dialog .lm-option {
+    padding: 10px 2px; font-size: clamp(14px,3.9vw,16px);
+  }
+}
+@media (max-width: 380px) {
+  .lm-dialog .lm-chats {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 359px) {
+  dialog.lm-dialog {
+    --lm-pad: 12px;
+  }
+  .lm-dialog .lm-title {
+    font-size: 20px;
+  }
+}
+
+.lm-price-row .lm-option > span:first-child, .lm-dialog .lm-back{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.lm-dialog .lm-back{color:var(--lm-accent)}
