@@ -139,7 +139,7 @@ h1 {font-size:clamp(66px,6.8vw,115px);line-height:1.02;font-weight:410}
 span.crop {position:relative;overflow:hidden;container-type:size}
 span.crop:before {content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100cqw,100cqh);aspect-ratio:1;background:url(catalog.webp) 0 0 / 202% auto no-repeat;transition:transform .5s var(--ease)}
 .crop.z1:before {background-position:100% 0}
-.crop.z2:before {background-position:0 100%}
+.crop.z2:before {background:url(zone-legs.webp) center / cover no-repeat}
 .crop.z3:before {background-position:100% 100%}
 .mini .crop {width:100%;aspect-ratio:1;border-radius:12px}
 .featured {position:relative;--arrow-space:clamp(20px,1.9vw,32px)}
