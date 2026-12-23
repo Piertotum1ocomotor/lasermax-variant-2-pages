@@ -222,3 +222,10 @@ dialog.lm-dialog {
 
 .lm-price-row .lm-option > span:first-child, .lm-dialog .lm-back{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .lm-dialog .lm-back{color:var(--lm-accent)}
+
+.lm-studio {margin-top:22px}
+.lm-tariffs {width:100%;font-size:clamp(13px,3.8vw,16px);border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lm-tariffs :is(th,td) {padding:10px 0;border-bottom:1px solid var(--line)}
+.lm-tariffs th {font-weight:500;text-align:left;overflow-wrap:anywhere}
+.lm-tariffs thead th {overflow-wrap:normal;vertical-align:bottom;color:var(--muted);font-size:.92em}
+.lm-tariffs :is(th,td):not(:first-child) {padding-left:8px;text-align:right;width:25%}

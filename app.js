@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // Группы филиалов и контакты с главной epilyaziya.ru.
+  // Группы филиалов и контакты.
   const lines = {
     41: {
       tel: '+79303551041',
@@ -24,7 +24,7 @@
     ['Рыбинск', 'rybinsk', 41],
     ['Череповец', 'cherepovets', 42],
     ['Ярославль', 'yaroslavl', 42]
-  ].map(([name, slug, line]) => ({ name, slug, href: 'https://epilyaziya.ru/' + slug + '/', line: lines[line] }));
+  ].map(([name, slug, line]) => ({ name, slug, line: lines[line] }));
 
   // Разовая цена из #price. Во Владимире берём колонку «1 сеанс» без абонемента.
   const rates = new Map([
@@ -66,9 +66,10 @@
     return svg;
   }
 
-  function cityLink(city, className, prices = false) {
-    const link = element('a', className);
-    link.href = city.href + (prices ? '#price' : '');
+  function cityChoice(city, className) {
+    const link = element('button', className);
+    link.dataset.open = 'cities';
+    link.dataset.city = city.slug;
     if (className === 'city') {
       link.append(icon('M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM12 12a3 3 0 1 0 0-6 3 3 0 1 0 0 6'));
     }
@@ -78,7 +79,7 @@
 
   const list = document.querySelector('[data-cities]');
   if (list) {
-    const links = cities.map(city => cityLink(city, 'city'));
+    const links = cities.map(city => cityChoice(city, 'city'));
     list.replaceChildren(...links);
   }
 
@@ -86,7 +87,7 @@
   const cityButton = cityMenu.querySelector('.cityPicker');
   const dropdown = document.getElementById('cityDropdown');
   const cityLinks = cities.map(city => {
-    const link = cityLink(city, 'cityChoice');
+    const link = cityChoice(city, 'cityChoice');
     link.append(icon('M9 5l7 7-7 7'));
     return link;
   });
@@ -98,9 +99,6 @@
     if (open) dropdown.scrollTop = 0;
   }
   cityButton.addEventListener('click', () => setCitiesOpen(dropdown.hidden));
-  dropdown.addEventListener('click', event => {
-    if (event.target.closest('a')) setCitiesOpen(false);
-  });
   function closeOutside(event) {
     if (!dropdown.hidden && !cityMenu.contains(event.target)) setCitiesOpen(false);
   }
@@ -187,14 +185,42 @@
     return link;
   }
 
+  function pricePair(city, rate) {
+    const single = city.slug === 'vladimir' ? rate.vladimir : rate.regular;
+    return [rubles(single / 2), rubles(single)];
+  }
+
+  function studioDetails(city) {
+    const details = element('div', 'lm-studio');
+    const names = Array.from(document.querySelectorAll('.specialist'))
+      .filter(card => card.dataset.city === city.slug)
+      .map(card => card.querySelector('strong').textContent);
+    if (names.length) details.append(element('p', 'lm-note',
+      (names.length === 1 ? 'Мастер — ' : 'Мастера — ') + names.join(', ')));
+    const table = element('table', 'lm-tariffs');
+    const head = table.createTHead().insertRow();
+    for (const label of ['Зона', 'Первый сеанс', 'Обычная цена']) {
+      const cell = element('th', '', label);
+      cell.scope = 'col';
+      head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const [zone, rate] of rates) {
+      const row = body.insertRow();
+      const [first, regular] = pricePair(city, rate);
+      row.append(element('th', '', rate.title || zone), element('td', 'lm-first', first),
+        element('td', 'lm-regular', regular));
+    }
+    details.append(table);
+    return details;
+  }
+
   function priceRow(city, link, rate, contact) {
     const row = element('div', 'lm-price-row');
     if (rate) {
-      const single = city.slug === 'vladimir' ? rate.vladimir : rate.regular;
-      const first = rubles(single / 2);
-      const regular = rubles(single);
+      const [first, regular] = pricePair(city, rate);
       link.append(element('span', 'lm-first', first), element('span', 'lm-regular', regular));
-      link.setAttribute('aria-label', city.name + '. Первый сеанс ' + first + ', обычный ' + regular + '. Открыть прайс');
+      link.setAttribute('aria-label', city.name + '. Первый сеанс ' + first + ', обычный ' + regular + '. Цены и контакты студии');
     }
     contact.setAttribute('aria-label', city.name + ' — связаться со студией');
     contact.append(icon('M21 11a9 9 0 0 1-9 9H3l1.6-4A9 9 0 1 1 21 11ZM8 10h8m-8 4h5'));
@@ -202,7 +228,7 @@
     return row;
   }
 
-  function chooseCity(dialog, title, content, mode, zone) {
+  function chooseCity(title, content, mode, zone, selectedCity) {
     const prices = mode === 'prices';
     const rate = prices && rates.get(zone);
     const booking = mode === 'booking';
@@ -210,18 +236,17 @@
       : mode === 'contact' ? 'Контакты студии' : 'Выберите город';
     title.textContent = heading;
     const note = element('p', 'lm-note', 'Если первая процедура не понравится, платить не нужно. Объяснять причину не придётся.');
-    if (mode === 'cities') note.textContent = 'Откройте страницу своей студии, чтобы посмотреть адрес, цены и расписание работы.';
-    const bookingNote = 'Выберите город, чтобы позвонить или написать в студию.';
-    if (booking) note.textContent = bookingNote;
+    if (mode === 'cities') note.textContent = 'Выберите студию, чтобы посмотреть цены и связаться с администратором.';
+    if (booking) note.textContent = 'Выберите город, чтобы позвонить или написать в студию.';
     const picker = element('div');
     content.append(note, picker);
     const options = element('div', prices ? 'lm-prices' : 'lm-options');
     if (prices) {
       picker.append(element('p', 'lm-note', rate
         ? 'Расчёт для первого сеанса — 50% от разовой цены без абонемента.'
-        : 'Откроется полный прайс города.'));
+        : 'Выберите город, чтобы посмотреть цены по зонам.'));
       const head = element('div', 'lm-price-head');
-      head.append(element('span', '', 'Прайс города'));
+      head.append(element('span', '', 'Город'));
       if (rate) {
         options.classList.add('lm-rates');
         head.append(element('span', 'lm-first', 'Первый'), element('span', 'lm-regular', 'Обычный'));
@@ -231,7 +256,7 @@
     }
     picker.append(options);
 
-    function showContact(city, choice) {
+    function showContact(city, choice, showPrices = false) {
       const offset = content.scrollTop;
       title.textContent = city.name;
       const { label, tel, max } = city.line;
@@ -242,42 +267,41 @@
       chats.append(externalLink('Telegram', 'https://t.me/' + tel), externalLink('MAX', max));
       const back = element('button', 'lm-back', prices ? 'Вернуться к ценам' : 'Выбрать другой город');
       back.addEventListener('click', () => {
-        if (booking) note.textContent = bookingNote;
         title.textContent = heading;
         content.replaceChildren(note, picker);
         content.scrollTop = offset;
         choice.focus();
       });
-      if (booking) note.textContent = 'Позвоните или напишите администратору, чтобы выбрать дату и время процедуры.';
-      content.replaceChildren(note);
+      const prompt = element('p', 'lm-note', 'Позвоните или напишите администратору, чтобы выбрать дату и время процедуры.');
+      content.replaceChildren(prompt);
       if (local) content.append(element('p', 'lm-label', 'Запись в студию'));
       content.append(phone);
       if (local) content.append(element('p', 'lm-label', 'Написать в сеть LaserMax'));
-      content.append(chats, back);
+      content.append(chats);
+      if (showPrices) content.append(studioDetails(city));
+      content.append(back);
       content.scrollTop = 0;
       phone.focus();
     }
 
     for (const city of cities) {
-      if (mode === 'contact' || booking) {
-        const choice = element('button', 'lm-option', city.name);
-        choice.addEventListener('click', () => showContact(city, choice));
-        options.append(choice);
-        continue;
-      }
-      const link = cityLink(city, 'lm-option', prices);
-      link.addEventListener('click', () => dialog.close());
+      const choice = element('button', 'lm-option');
+      choice.append(element('span', '', city.name));
+      choice.addEventListener('click', () => showContact(city, choice, prices || mode === 'cities'));
       if (prices) {
         const contact = element('button', 'lm-contact');
         contact.addEventListener('click', () => showContact(city, contact));
-        options.append(priceRow(city, link, rate, contact));
+        options.append(priceRow(city, choice, rate, contact));
       } else {
-        options.append(link);
+        options.append(choice);
       }
+      if (city.slug === selectedCity) showContact(city, choice, true);
     }
   }
 
   function openDialog(trigger) {
+    const fromMenu = dropdown.contains(trigger);
+    if (fromMenu) setCitiesOpen(false);
     const dialog = element('dialog', 'lm-dialog');
     const panel = element('div', 'lm-panel');
     const title = element('h2', 'lm-title');
@@ -289,14 +313,14 @@
     const content = element('div', 'lm-content');
     panel.append(title, close, content);
     dialog.append(panel);
-    chooseCity(dialog, title, content, trigger.dataset.open, trigger.dataset.zone?.trim());
+    chooseCity(title, content, trigger.dataset.open, trigger.dataset.zone?.trim(), trigger.dataset.city);
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
       dialog.remove();
-      trigger.focus({ preventScroll: true });
+      (fromMenu ? cityButton : trigger).focus({ preventScroll: true });
     });
     document.body.append(dialog);
     dialog.showModal();

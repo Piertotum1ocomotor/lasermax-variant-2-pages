@@ -84,13 +84,14 @@ header.fixed {top:10px}
   background:white;border:1px solid #30211c14;border-radius:18px;padding:6px;
   box-shadow:0 14px 36px #301a121f,0 2px 6px #301a120d;font-size:16px
 }
-#cityDropdown a {
+#cityDropdown button {
+  width:100%;
   display:flex;align-items:center;justify-content:space-between;
   min-height:44px;padding:8px 14px;border-radius:12px;outline-offset:-2px
 }
 #cityDropdown svg {width:16px;height:16px;color:#ac897b}
-#cityDropdown a:is(:hover,:focus-visible) {background:#f7eee9;color:var(--accent)}
-#cityDropdown a:is(:hover,:focus-visible) svg {color:inherit}
+#cityDropdown button:is(:hover,:focus-visible) {background:#f7eee9;color:var(--accent)}
+#cityDropdown button:is(:hover,:focus-visible) svg {color:inherit}
 @media(prefers-reduced-motion:no-preference){
   .cityPicker .down {transition:transform .18s var(--ease)}
   #cityDropdown {animation:cityReveal .16s var(--ease)}

@@ -195,7 +195,6 @@ details p {padding:0 32px 20px 0;max-width:72ch}
  .warning {text-align:left}
  .day .warning {text-align:center}
  .tail {flex-wrap:wrap;gap:8px;padding-block:16px}
- .tail a:nth-child(2) {order:3;flex-basis:100%}
 }
 @media(max-width:365px){
  .day .city svg,.go {display:none}
